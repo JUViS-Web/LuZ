@@ -1,4 +1,6 @@
 
+import { supabase } from "../supabase/client.js";
+
 export function initializeLoginForm() {
   const loginForm = document.getElementById("loginForm");
   const message = document.getElementById("message");
@@ -7,11 +9,12 @@ export function initializeLoginForm() {
     return;
   }
 
-  loginForm.addEventListener("submit", (event) => {
+  loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const email = document.getElementById("email")?.value.trim() ?? "";
     const password = document.getElementById("password")?.value ?? "";
+    const submitButton = loginForm.querySelector('button[type="submit"]');
 
     message.textContent = "";
 
@@ -20,12 +23,36 @@ export function initializeLoginForm() {
       return;
     }
 
-    if (!email.includes("@")) {
-      message.textContent = "Bitte geben Sie eine gültige E-Mail-Adresse ein.";
-      return;
-    }
+    submitButton.disabled = true;
+    submitButton.textContent = "Anmeldung läuft ...";
 
-    message.textContent =
-      "Die Anmeldung ist noch nicht aktiviert. Die sichere Verbindung mit Supabase folgt.";
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      if (!data.user) {
+        throw new Error("Anmeldung konnte nicht abgeschlossen werden.");
+      }
+
+      message.textContent = "Anmeldung erfolgreich. Sitzung wird vorbereitet.";
+
+      console.log("LUZ: Anmeldung erfolgreich.");
+
+    } catch (error) {
+      console.error("LUZ-Anmeldung fehlgeschlagen:", error.message);
+
+      message.textContent =
+        "Anmeldung fehlgeschlagen. Bitte überprüfen Sie Ihre Zugangsdaten.";
+
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = "Anmelden";
+    }
   });
 }
