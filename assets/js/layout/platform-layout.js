@@ -1,8 +1,7 @@
 
-
 import { signOut } from "../auth/session.js";
 
-export function createPlatformLayout(content) {
+export function createPlatformLayout(content, options = {}) {
     const app = document.getElementById("app");
 
     if (!app) return;
@@ -25,11 +24,11 @@ export function createPlatformLayout(content) {
     navigation.className = "luz-navigation";
 
     const navigationItems = [
-        { label: "Übersicht", icon: "⌂", active: true },
-        { label: "Schulen", icon: "▤" },
-        { label: "Benutzer", icon: "♙" },
-        { label: "Aktivitäten", icon: "◷" },
-        { label: "Einstellungen", icon: "⚙" }
+        { key: "overview", label: "Übersicht", icon: "⌂" },
+        { key: "schools", label: "Schulen", icon: "▤" },
+        { key: "users", label: "Benutzer", icon: "♙" },
+        { key: "activities", label: "Aktivitäten", icon: "◷" },
+        { key: "settings", label: "Einstellungen", icon: "⚙" }
     ];
 
     navigationItems.forEach((item) => {
@@ -38,7 +37,7 @@ export function createPlatformLayout(content) {
         button.type = "button";
         button.className = "luz-nav-item";
 
-        if (item.active) {
+        if (options.activePage === item.key) {
             button.classList.add("active");
         }
 
@@ -50,6 +49,28 @@ export function createPlatformLayout(content) {
         label.textContent = item.label;
 
         button.append(icon, label);
+
+        const action = options.onNavigate?.[item.key];
+
+        if (typeof action === "function") {
+            button.addEventListener("click", async () => {
+                button.disabled = true;
+
+                try {
+                    await action();
+                } catch (error) {
+                    console.error(
+                        `LUZ: Navigation zu ${item.label} fehlgeschlagen:`,
+                        error
+                    );
+
+                    alert("Die gewünschte Seite konnte nicht geöffnet werden.");
+                } finally {
+                    button.disabled = false;
+                }
+            });
+        }
+
         navigation.appendChild(button);
     });
 
@@ -63,7 +84,8 @@ export function createPlatformLayout(content) {
 
     const pageTitle = document.createElement("div");
     pageTitle.className = "luz-topbar-title";
-    pageTitle.textContent = "Plattformverwaltung";
+    pageTitle.textContent =
+        options.title || "Plattformverwaltung";
 
     const userArea = document.createElement("div");
     userArea.className = "luz-user-area";
