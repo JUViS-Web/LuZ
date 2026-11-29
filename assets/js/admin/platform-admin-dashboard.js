@@ -1,3 +1,6 @@
+import { signOut } from "../auth/session.js";
+import { showSchoolManagement } from "./school-management.js";
+
 export function showPlatformAdminDashboard() {
     const app = document.getElementById("app");
     const oldMain = app?.querySelector("main");
@@ -17,23 +20,35 @@ export function showPlatformAdminDashboard() {
 
     const description = document.createElement("p");
     description.textContent =
-        "Willkommen in der zentralen Administration von LUZ.";
+        "Zentrale Verwaltung der LUZ-Plattform.";
 
     const status = document.createElement("p");
     status.textContent =
         "Sie sind als Plattformadministrator angemeldet.";
 
-    const schoolManagement = document.createElement("button");
-    schoolManagement.type = "button";
-    schoolManagement.className = "school-selection-button";
-    schoolManagement.textContent = "Schulen verwalten";
-    schoolManagement.disabled = true;
+    const schoolButton = document.createElement("button");
+    schoolButton.type = "button";
+    schoolButton.className = "school-selection-button";
+    schoolButton.textContent = "Schulen verwalten";
 
-    const userManagement = document.createElement("button");
-    userManagement.type = "button";
-    userManagement.className = "school-selection-button";
-    userManagement.textContent = "Benutzer verwalten";
-    userManagement.disabled = true;
+    schoolButton.addEventListener("click", async () => {
+        schoolButton.disabled = true;
+
+        try {
+            await showSchoolManagement();
+        } catch (error) {
+            console.error("LUZ: Schulverwaltung konnte nicht geöffnet werden:", error);
+            alert("Die Schulverwaltung konnte nicht geöffnet werden.");
+        } finally {
+            schoolButton.disabled = false;
+        }
+    });
+
+    const userButton = document.createElement("button");
+    userButton.type = "button";
+    userButton.className = "school-selection-button";
+    userButton.textContent = "Benutzer verwalten";
+    userButton.disabled = true;
 
     const logoutButton = document.createElement("button");
     logoutButton.type = "button";
@@ -41,8 +56,6 @@ export function showPlatformAdminDashboard() {
     logoutButton.textContent = "Abmelden";
 
     logoutButton.addEventListener("click", async () => {
-        const { signOut } = await import("../auth/session.js");
-
         logoutButton.disabled = true;
         logoutButton.textContent = "Abmeldung läuft ...";
 
@@ -68,8 +81,8 @@ export function showPlatformAdminDashboard() {
         heading,
         description,
         status,
-        schoolManagement,
-        userManagement,
+        schoolButton,
+        userButton,
         logoutButton
     );
 
