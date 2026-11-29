@@ -1,6 +1,5 @@
-
-
 import { showSchoolManagement } from "./school-management.js";
+import { showUserManagement } from "./user-management.js";
 import { createPlatformLayout } from "../layout/platform-layout.js";
 
 export function showPlatformAdminDashboard() {
@@ -13,15 +12,17 @@ export function showPlatformAdminDashboard() {
     description.textContent =
         "Zentrale Verwaltung aller Schulen und Benutzer der LUZ-Plattform.";
 
-    const section = document.createElement("section");
-    section.className = "luz-card";
+    // Schulverwaltung
 
-    const sectionHeading = document.createElement("h2");
-    sectionHeading.textContent = "Schulverwaltung";
+    const schoolCard = document.createElement("section");
+    schoolCard.className = "luz-card";
 
-    const sectionDescription = document.createElement("p");
-    sectionDescription.textContent =
-        "Erstellen und verwalten Sie die Schulen, die LUZ verwenden.";
+    const schoolHeading = document.createElement("h2");
+    schoolHeading.textContent = "Schulverwaltung";
+
+    const schoolDescription = document.createElement("p");
+    schoolDescription.textContent =
+        "Erstellen und verwalten Sie die Schulen der LUZ-Plattform.";
 
     const schoolButton = document.createElement("button");
     schoolButton.type = "button";
@@ -33,27 +34,59 @@ export function showPlatformAdminDashboard() {
         try {
             await showSchoolManagement();
         } catch (error) {
-            console.error(
-                "LUZ: Schulverwaltung konnte nicht geöffnet werden:",
-                error
-            );
-
+            console.error("LUZ: Schulverwaltung konnte nicht geöffnet werden:", error);
             alert("Die Schulverwaltung konnte nicht geöffnet werden.");
         } finally {
             schoolButton.disabled = false;
         }
     });
 
-    section.append(
-        sectionHeading,
-        sectionDescription,
+    schoolCard.append(
+        schoolHeading,
+        schoolDescription,
         schoolButton
+    );
+
+    // Benutzerverwaltung
+
+    const userCard = document.createElement("section");
+    userCard.className = "luz-card";
+
+    const userHeading = document.createElement("h2");
+    userHeading.textContent = "Benutzerverwaltung";
+
+    const userDescription = document.createElement("p");
+    userDescription.textContent =
+        "Laden Sie Benutzer ein und verwalten Sie ihre Schulzugehörigkeiten und Rollen.";
+
+    const userButton = document.createElement("button");
+    userButton.type = "button";
+    userButton.textContent = "Benutzer verwalten";
+
+    userButton.addEventListener("click", async () => {
+        userButton.disabled = true;
+
+        try {
+            await showUserManagement();
+        } catch (error) {
+            console.error("LUZ: Benutzerverwaltung konnte nicht geöffnet werden:", error);
+            alert("Die Benutzerverwaltung konnte nicht geöffnet werden.");
+        } finally {
+            userButton.disabled = false;
+        }
+    });
+
+    userCard.append(
+        userHeading,
+        userDescription,
+        userButton
     );
 
     content.append(
         heading,
         description,
-        section
+        schoolCard,
+        userCard
     );
 
     createPlatformLayout(content);
