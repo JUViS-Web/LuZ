@@ -285,3 +285,41 @@
     }
 }
 
+
+/* Benutzersteuerung in der Kopfzeile */
+
+.luz-user-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.luz-logout-button {
+    background: #edf2f7;
+    color: var(--luz-text);
+    font-size: 13px;
+    padding: 9px 13px;
+}
+
+.luz-logout-button:hover:not(:disabled) {
+    background: #dfe7ef;
+    color: var(--luz-text);
+}
+
+@media (max-width: 600px) {
+    .luz-user-area {
+        gap: 7px;
+    }
+
+    .luz-user {
+        font-size: 11px;
+        padding: 7px 9px;
+    }
+
+    .luz-logout-button {
+        font-size: 12px;
+        padding: 8px 10px;
+    }
+}
+
+
