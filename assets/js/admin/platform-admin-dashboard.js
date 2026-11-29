@@ -89,5 +89,15 @@ export function showPlatformAdminDashboard() {
         userCard
     );
 
-    createPlatformLayout(content);
+    
+createPlatformLayout(content, {
+    title: "Plattformverwaltung",
+    activePage: "overview",
+
+    onNavigate: {
+        overview: showPlatformAdminDashboard,
+        schools: showSchoolManagement,
+        users: showUserManagement
+    }
+});
 }
