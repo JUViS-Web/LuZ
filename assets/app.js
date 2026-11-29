@@ -1,12 +1,17 @@
 import { initializeLoginForm } from "./js/auth/login-form.js";
 import { initializeSessionManager } from "./js/auth/session.js";
+
 import { handleSchoolAccess } from "./js/schools/school-router.js";
+
+import { isPlatformAdmin } from "./js/admin/platform-admin.js";
+
+import {
+    showPlatformAdminDashboard
+} from "./js/admin/platform-admin-dashboard.js";
 
 let currentUserId = null;
 
 async function handleSessionChange(session) {
-    const message = document.getElementById("message");
-
     if (!session) {
         currentUserId = null;
         console.log("LUZ: Keine aktive Sitzung.");
@@ -23,7 +28,30 @@ async function handleSessionChange(session) {
 
     console.log("LUZ: Benutzer angemeldet.");
 
-    await handleSchoolAccess(user);
+    try {
+        const platformAdmin = await isPlatformAdmin(user.id);
+
+        if (platformAdmin) {
+            console.log("LUZ: Plattformadministrator erkannt.");
+
+            showPlatformAdminDashboard();
+            return;
+        }
+
+        await handleSchoolAccess(user);
+
+    } catch (error) {
+        console.error("LUZ: Zugriffsprüfung fehlgeschlagen:", error);
+
+        currentUserId = null;
+
+        const message = document.getElementById("message");
+
+        if (message) {
+            message.textContent =
+                "Die Berechtigungen konnten nicht überprüft werden. Bitte versuchen Sie es erneut.";
+        }
+    }
 }
 
 function initializeApp() {
