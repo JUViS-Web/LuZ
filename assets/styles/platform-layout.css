@@ -162,3 +162,126 @@
         padding: 16px;
     }
 }
+
+
+/* Plattform-Dashboard */
+
+.luz-school-management {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.luz-school-management > h1 {
+    margin: 0;
+}
+
+.luz-school-management > p {
+    color: var(--luz-text-muted);
+    margin: -12px 0 0;
+}
+
+/* Sekundäre Schaltfläche */
+
+.luz-secondary-button {
+    align-self: flex-start;
+    background: #eaf2fa;
+    color: var(--luz-primary);
+}
+
+.luz-secondary-button:hover:not(:disabled) {
+    background: #dceaf7;
+    color: var(--luz-primary-hover);
+}
+
+/* Karten */
+
+.luz-school-management .luz-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.luz-school-management .luz-card h2 {
+    margin: 0;
+}
+
+.luz-school-management .luz-card > p {
+    color: var(--luz-text-muted);
+    margin: 0;
+}
+
+/* Schulformular */
+
+.luz-school-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 600px;
+}
+
+.luz-school-form label {
+    font-size: 13px;
+    font-weight: 650;
+    margin-top: 8px;
+}
+
+.luz-school-form button {
+    align-self: flex-start;
+    margin-top: 10px;
+}
+
+.luz-form-message {
+    font-size: 13px;
+    color: var(--luz-success);
+}
+
+/* Suche */
+
+.luz-school-search {
+    max-width: 400px;
+    margin: 5px 0 10px;
+}
+
+/* Schulliste */
+
+.luz-school-list {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.luz-school-list .luz-table {
+    min-width: 500px;
+    border: 1px solid var(--luz-border);
+    border-radius: var(--luz-radius-medium);
+    overflow: hidden;
+}
+
+.luz-school-list .luz-table tbody tr:hover {
+    background: #f7f9fc;
+}
+
+.luz-school-list .luz-table td {
+    font-size: 14px;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .luz-school-management {
+        gap: 15px;
+    }
+
+    .luz-school-form {
+        max-width: none;
+    }
+
+    .luz-school-form button {
+        width: 100%;
+    }
+
+    .luz-school-search {
+        max-width: none;
+    }
+}
+
