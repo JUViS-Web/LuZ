@@ -1,4 +1,5 @@
 import { getUserSchools } from "./school-access.js";
+
 import {
     showSchoolSelection,
     showSchoolDashboard
@@ -13,6 +14,9 @@ export async function handleSchoolAccess(user) {
         const schools = await getUserSchools(user.id);
 
         if (schools.length === 0) {
+            sessionStorage.removeItem("luz_active_school_id");
+            sessionStorage.removeItem("luz_active_school_name");
+
             const message = document.getElementById("message");
 
             if (message) {
@@ -22,6 +26,22 @@ export async function handleSchoolAccess(user) {
 
             return;
         }
+
+        const savedSchoolId = sessionStorage.getItem(
+            "luz_active_school_id"
+        );
+
+        const savedMembership = schools.find(
+            (membership) => membership.school.id === savedSchoolId
+        );
+
+        if (savedMembership) {
+            showSchoolDashboard(savedMembership.school);
+            return;
+        }
+
+        sessionStorage.removeItem("luz_active_school_id");
+        sessionStorage.removeItem("luz_active_school_name");
 
         if (schools.length === 1) {
             const membership = schools[0];
@@ -37,7 +57,6 @@ export async function handleSchoolAccess(user) {
             );
 
             showSchoolDashboard(membership.school);
-
             return;
         }
 
