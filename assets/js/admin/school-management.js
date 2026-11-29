@@ -270,7 +270,27 @@ export async function showSchoolManagement() {
         schoolList
     );
 
-    createPlatformLayout(content);
+    
+createPlatformLayout(content, {
+    title: "Schulverwaltung",
+    activePage: "schools",
+
+    onNavigate: {
+        overview: async () => {
+            const { showPlatformAdminDashboard } =
+                await import("./platform-admin-dashboard.js");
+
+            showPlatformAdminDashboard();
+        },
+
+        users: async () => {
+            const { showUserManagement } =
+                await import("./user-management.js");
+
+            await showUserManagement();
+        }
+    }
+});
 
     await loadSchools();
 }
