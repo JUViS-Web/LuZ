@@ -1,8 +1,10 @@
 import { getUserSchools } from "./school-access.js";
+import {
+    showSchoolSelection,
+    showSchoolDashboard
+} from "./school-selection.js";
 
 export async function handleSchoolAccess(user) {
-    const message = document.getElementById("message");
-
     if (!user?.id) {
         return;
     }
@@ -11,31 +13,44 @@ export async function handleSchoolAccess(user) {
         const schools = await getUserSchools(user.id);
 
         if (schools.length === 0) {
-            message.textContent =
-                "Ihr Benutzerkonto ist noch keiner aktiven Schule zugeordnet. Bitte wenden Sie sich an die Administration.";
+            const message = document.getElementById("message");
+
+            if (message) {
+                message.textContent =
+                    "Ihr Benutzerkonto ist noch keiner aktiven Schule zugeordnet. Bitte wenden Sie sich an die Administration.";
+            }
+
             return;
         }
 
         if (schools.length === 1) {
-            const school = schools[0];
+            const membership = schools[0];
 
-            console.log("LUZ: Schule automatisch ausgewählt:", school.school.name);
+            sessionStorage.setItem(
+                "luz_active_school_id",
+                membership.school.id
+            );
 
-            message.textContent =
-                `Angemeldet bei ${school.school.name}. Das Dashboard wird vorbereitet.`;
+            sessionStorage.setItem(
+                "luz_active_school_name",
+                membership.school.name
+            );
+
+            showSchoolDashboard(membership.school);
 
             return;
         }
 
-        console.log("LUZ: Mehrere Schulen gefunden:", schools);
-
-        message.textContent =
-            "Mehrere Schulen gefunden. Die Schulauswahl wird vorbereitet.";
+        showSchoolSelection(schools);
 
     } catch (error) {
         console.error("LUZ: Schulzugriff fehlgeschlagen:", error);
 
-        message.textContent =
-            "Die Schulzugehörigkeiten konnten nicht geladen werden.";
+        const message = document.getElementById("message");
+
+        if (message) {
+            message.textContent =
+                "Die Schulzugehörigkeiten konnten nicht geladen werden.";
+        }
     }
 }
