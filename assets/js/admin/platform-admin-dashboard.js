@@ -1,34 +1,30 @@
+
 import { signOut } from "../auth/session.js";
 import { showSchoolManagement } from "./school-management.js";
+import { createPlatformLayout } from "../layout/platform-layout.js";
 
 export function showPlatformAdminDashboard() {
-    const app = document.getElementById("app");
-    const oldMain = app?.querySelector("main");
-
-    if (!app || !oldMain) {
-        return;
-    }
-
-    const main = document.createElement("main");
-    main.className = "login-container";
-
-    const card = document.createElement("section");
-    card.className = "login-card";
+    const content = document.createElement("div");
 
     const heading = document.createElement("h1");
-    heading.textContent = "LUZ-Plattformverwaltung";
+    heading.textContent = "Übersicht";
 
     const description = document.createElement("p");
     description.textContent =
-        "Zentrale Verwaltung der LUZ-Plattform.";
+        "Zentrale Verwaltung aller Schulen und Benutzer der LUZ-Plattform.";
 
-    const status = document.createElement("p");
-    status.textContent =
-        "Sie sind als Plattformadministrator angemeldet.";
+    const section = document.createElement("section");
+    section.className = "luz-card";
+
+    const sectionHeading = document.createElement("h2");
+    sectionHeading.textContent = "Schulverwaltung";
+
+    const sectionDescription = document.createElement("p");
+    sectionDescription.textContent =
+        "Erstellen und verwalten Sie die Schulen, die LUZ verwenden.";
 
     const schoolButton = document.createElement("button");
     schoolButton.type = "button";
-    schoolButton.className = "school-selection-button";
     schoolButton.textContent = "Schulen verwalten";
 
     schoolButton.addEventListener("click", async () => {
@@ -44,16 +40,16 @@ export function showPlatformAdminDashboard() {
         }
     });
 
-    const userButton = document.createElement("button");
-    userButton.type = "button";
-    userButton.className = "school-selection-button";
-    userButton.textContent = "Benutzer verwalten";
-    userButton.disabled = true;
+    section.append(
+        sectionHeading,
+        sectionDescription,
+        schoolButton
+    );
 
     const logoutButton = document.createElement("button");
     logoutButton.type = "button";
-    logoutButton.className = "logout-button";
     logoutButton.textContent = "Abmelden";
+    logoutButton.className = "logout-button";
 
     logoutButton.addEventListener("click", async () => {
         logoutButton.disabled = true;
@@ -77,15 +73,12 @@ export function showPlatformAdminDashboard() {
         }
     });
 
-    card.append(
+    content.append(
         heading,
         description,
-        status,
-        schoolButton,
-        userButton,
+        section,
         logoutButton
     );
 
-    main.appendChild(card);
-    oldMain.replaceWith(main);
+    createPlatformLayout(content);
 }
