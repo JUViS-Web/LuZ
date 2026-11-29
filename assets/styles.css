@@ -167,3 +167,45 @@ footer {
   }
 }
 
+/* Schulverwaltung */
+
+.school-selection-button {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.school-selection-button:hover {
+    background: #edf5fc;
+    border-color: var(--primary);
+}
+
+.school-selection-button:focus-visible {
+    outline: 3px solid rgba(40, 109, 165, 0.3);
+    outline-offset: 3px;
+}
+
+.login-card h1 {
+    margin-bottom: 12px;
+}
+
+.login-card p {
+    line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+    .school-selection-button {
+        padding: 14px;
+        font-size: 15px;
+    }
+}
