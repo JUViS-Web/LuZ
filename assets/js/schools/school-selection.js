@@ -1,3 +1,5 @@
+import { signOut } from "../auth/session.js";
+
 function createMainContainer() {
     const main = document.createElement("main");
     main.className = "login-container";
@@ -77,7 +79,39 @@ export function showSchoolDashboard(school) {
     status.textContent =
         "Das Schul-Dashboard wird derzeit entwickelt.";
 
-    card.append(heading, description, status);
+    const logoutButton = document.createElement("button");
+    logoutButton.type = "button";
+    logoutButton.className = "logout-button";
+    logoutButton.textContent = "Abmelden";
+
+    logoutButton.addEventListener("click", async () => {
+        logoutButton.disabled = true;
+        logoutButton.textContent = "Abmeldung läuft ...";
+
+        try {
+            await signOut();
+
+            sessionStorage.removeItem("luz_active_school_id");
+            sessionStorage.removeItem("luz_active_school_name");
+
+            window.location.reload();
+
+        } catch (error) {
+            console.error("LUZ: Abmeldung fehlgeschlagen:", error);
+
+            logoutButton.disabled = false;
+            logoutButton.textContent = "Abmelden";
+
+            alert("Die Abmeldung ist fehlgeschlagen. Bitte versuchen Sie es erneut.");
+        }
+    });
+
+    card.append(
+        heading,
+        description,
+        status,
+        logoutButton
+    );
 
     oldMain.replaceWith(main);
 }
