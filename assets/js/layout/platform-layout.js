@@ -1,4 +1,7 @@
 
+
+import { signOut } from "../auth/session.js";
+
 export function createPlatformLayout(content) {
     const app = document.getElementById("app");
 
@@ -62,11 +65,42 @@ export function createPlatformLayout(content) {
     pageTitle.className = "luz-topbar-title";
     pageTitle.textContent = "Plattformverwaltung";
 
+    const userArea = document.createElement("div");
+    userArea.className = "luz-user-area";
+
     const user = document.createElement("div");
     user.className = "luz-user";
     user.textContent = "Plattformadministrator";
 
-    header.append(pageTitle, user);
+    const logoutButton = document.createElement("button");
+    logoutButton.type = "button";
+    logoutButton.className = "luz-logout-button";
+    logoutButton.textContent = "Abmelden";
+
+    logoutButton.addEventListener("click", async () => {
+        logoutButton.disabled = true;
+        logoutButton.textContent = "Abmeldung läuft ...";
+
+        try {
+            await signOut();
+
+            sessionStorage.removeItem("luz_active_school_id");
+            sessionStorage.removeItem("luz_active_school_name");
+
+            window.location.reload();
+
+        } catch (error) {
+            console.error("LUZ: Abmeldung fehlgeschlagen:", error);
+
+            logoutButton.disabled = false;
+            logoutButton.textContent = "Abmelden";
+
+            alert("Die Abmeldung ist fehlgeschlagen.");
+        }
+    });
+
+    userArea.append(user, logoutButton);
+    header.append(pageTitle, userArea);
 
     const main = document.createElement("main");
     main.className = "luz-content";
