@@ -99,7 +99,27 @@ export async function showUserManagement() {
 
     content.append(heading, description, card);
 
-    createPlatformLayout(content);
+    
+createPlatformLayout(content, {
+    title: "Benutzerverwaltung",
+    activePage: "users",
+
+    onNavigate: {
+        overview: async () => {
+            const { showPlatformAdminDashboard } =
+                await import("./platform-admin-dashboard.js");
+
+            showPlatformAdminDashboard();
+        },
+
+        schools: async () => {
+            const { showSchoolManagement } =
+                await import("./school-management.js");
+
+            await showSchoolManagement();
+        }
+    }
+});
 
     schoolSelect.disabled = true;
     submitButton.disabled = true;
