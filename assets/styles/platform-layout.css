@@ -1,0 +1,164 @@
+
+/* Gesamtes Plattformlayout */
+
+.luz-layout {
+    display: flex;
+    min-height: 100vh;
+    background: var(--luz-background);
+}
+
+/* Linke Seitenleiste */
+
+.luz-sidebar {
+    width: 250px;
+    min-width: 250px;
+    background: var(--luz-sidebar);
+    color: #ffffff;
+    padding: 28px 17px;
+    display: flex;
+    flex-direction: column;
+}
+
+.luz-brand {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    padding: 0 12px;
+}
+
+.luz-brand-subtitle {
+    color: #a9bdd1;
+    font-size: 12px;
+    padding: 4px 12px 30px;
+}
+
+.luz-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.luz-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    padding: 13px 14px;
+    border-radius: 8px;
+    background: transparent;
+    color: #d7e2ee;
+    text-align: left;
+    font-weight: 500;
+}
+
+.luz-nav-item:hover:not(:disabled),
+.luz-nav-item.active {
+    background: var(--luz-sidebar-hover);
+    color: #ffffff;
+}
+
+.luz-nav-icon {
+    width: 22px;
+    text-align: center;
+    font-size: 18px;
+}
+
+/* Hauptbereich */
+
+.luz-main-area {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Obere Kopfzeile */
+
+.luz-topbar {
+    height: 72px;
+    min-height: 72px;
+    padding: 0 32px;
+    background: var(--luz-surface);
+    border-bottom: 1px solid var(--luz-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.luz-topbar-title {
+    font-size: 16px;
+    font-weight: 650;
+}
+
+.luz-user {
+    color: var(--luz-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    background: #f2f5f9;
+    padding: 9px 13px;
+    border-radius: 20px;
+}
+
+/* Seiteninhalt */
+
+.luz-content {
+    padding: 32px;
+    width: 100%;
+    max-width: 1600px;
+}
+
+/* Tablet und Smartphone */
+
+@media (max-width: 850px) {
+    .luz-sidebar {
+        width: 210px;
+        min-width: 210px;
+        padding: 22px 12px;
+    }
+
+    .luz-content {
+        padding: 22px;
+    }
+}
+
+@media (max-width: 600px) {
+    .luz-layout {
+        flex-direction: column;
+    }
+
+    .luz-sidebar {
+        width: 100%;
+        min-width: 0;
+        padding: 12px 15px;
+    }
+
+    .luz-brand {
+        font-size: 24px;
+    }
+
+    .luz-brand-subtitle {
+        padding-bottom: 12px;
+    }
+
+    .luz-navigation {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 4px;
+    }
+
+    .luz-nav-item {
+        width: auto;
+        flex-shrink: 0;
+        padding: 10px 12px;
+    }
+
+    .luz-topbar {
+        height: 58px;
+        min-height: 58px;
+        padding: 0 16px;
+    }
+
+    .luz-content {
+        padding: 16px;
+    }
+}
