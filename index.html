@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#eaf3fc">
+  <meta name="description" content="LUZ – Lernentwicklungs- und Zeugnisverwaltung">
+
+  <title>LUZ – Schulverwaltung</title>
+
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+  <div id="app">
+    <header class="header">
+      <div class="logo">LUZ</div>
+      <span class="divider">|</span>
+      <span class="school-name">Schulverwaltung</span>
+    </header>
+
+    <main class="login-container">
+
+      <section class="login-card">
+
+        <div class="login-logo">LUZ</div>
+
+        <h1>Willkommen bei LUZ</h1>
+
+        <p>
+          Lernentwicklungs- und Zeugnisverwaltung
+        </p>
+
+        <form id="loginForm">
+
+          <label for="email">E-Mail-Adresse</label>
+
+          <input
+            type="email"
+            id="email"
+            placeholder="name@schule.de"
+            required
+          >
+
+          <label for="password">Passwort</label>
+
+          <input
+            type="password"
+            id="password"
+            placeholder="Passwort eingeben"
+            required
+          >
+
+          <button type="submit">
+            Anmelden
+          </button>
+
+        </form>
+
+        <p class="login-help">
+          Bei Problemen mit dem Zugang wenden Sie sich bitte
+          an Ihre Schuladministration.
+        </p>
+
+        <div id="message"></div>
+
+      </section>
+
+    </main>
+
+    <footer>
+      LUZ · Lernentwicklungs- und Zeugnisverwaltung
+    </footer>
+  </div>
+
+  <script type="module" src="assets/app.js"></script>
+
+</body>
+</html>
