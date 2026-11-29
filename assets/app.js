@@ -1,7 +1,10 @@
-
 import { initializeLoginForm } from "./js/auth/login-form.js";
 
-initializeLoginForm();
+function initializeApp() {
+    initializeLoginForm();
 
-console.log("LUZ wurde erfolgreich geladen.");
-console.log("Entwicklungsstand: Version 0.1");
+    console.log("LUZ erfolgreich gestartet.");
+    console.log("Version 0.1");
+}
+
+initializeApp();
