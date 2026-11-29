@@ -1,5 +1,5 @@
 
-import { signOut } from "../auth/session.js";
+
 import { showSchoolManagement } from "./school-management.js";
 import { createPlatformLayout } from "../layout/platform-layout.js";
 
@@ -33,7 +33,11 @@ export function showPlatformAdminDashboard() {
         try {
             await showSchoolManagement();
         } catch (error) {
-            console.error("LUZ: Schulverwaltung konnte nicht geöffnet werden:", error);
+            console.error(
+                "LUZ: Schulverwaltung konnte nicht geöffnet werden:",
+                error
+            );
+
             alert("Die Schulverwaltung konnte nicht geöffnet werden.");
         } finally {
             schoolButton.disabled = false;
@@ -46,38 +50,10 @@ export function showPlatformAdminDashboard() {
         schoolButton
     );
 
-    const logoutButton = document.createElement("button");
-    logoutButton.type = "button";
-    logoutButton.textContent = "Abmelden";
-    logoutButton.className = "logout-button";
-
-    logoutButton.addEventListener("click", async () => {
-        logoutButton.disabled = true;
-        logoutButton.textContent = "Abmeldung läuft ...";
-
-        try {
-            await signOut();
-
-            sessionStorage.removeItem("luz_active_school_id");
-            sessionStorage.removeItem("luz_active_school_name");
-
-            window.location.reload();
-
-        } catch (error) {
-            console.error("LUZ: Abmeldung fehlgeschlagen:", error);
-
-            logoutButton.disabled = false;
-            logoutButton.textContent = "Abmelden";
-
-            alert("Die Abmeldung ist fehlgeschlagen.");
-        }
-    });
-
     content.append(
         heading,
         description,
-        section,
-        logoutButton
+        section
     );
 
     createPlatformLayout(content);
