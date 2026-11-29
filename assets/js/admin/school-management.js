@@ -1,5 +1,7 @@
+
 import { supabase } from "../supabase/client.js";
 import { isPlatformAdmin } from "./platform-admin.js";
+import { createPlatformLayout } from "../layout/platform-layout.js";
 
 function createSlug(value) {
     return value
@@ -27,24 +29,37 @@ export async function showSchoolManagement() {
         return;
     }
 
-    const app = document.getElementById("app");
-    const oldMain = app?.querySelector("main");
-
-    if (!app || !oldMain) return;
-
-    const main = document.createElement("main");
-    main.className = "login-container";
-
-    const card = document.createElement("section");
-    card.className = "login-card";
+    const content = document.createElement("div");
+    content.className = "luz-school-management";
 
     const heading = document.createElement("h1");
     heading.textContent = "Schulverwaltung";
 
     const description = document.createElement("p");
-    description.textContent = "Schulen der LUZ-Plattform verwalten.";
+    description.textContent =
+        "Hier verwalten Sie alle Schulen der LUZ-Plattform.";
+
+    const backButton = document.createElement("button");
+    backButton.type = "button";
+    backButton.className = "luz-secondary-button";
+    backButton.textContent = "← Zur Übersicht";
+
+    backButton.addEventListener("click", () => {
+        window.location.reload();
+    });
+
+    const createCard = document.createElement("section");
+    createCard.className = "luz-card";
+
+    const formHeading = document.createElement("h2");
+    formHeading.textContent = "Neue Schule anlegen";
+
+    const formDescription = document.createElement("p");
+    formDescription.textContent =
+        "Legen Sie hier eine neue Schule auf der LUZ-Plattform an.";
 
     const form = document.createElement("form");
+    form.className = "luz-school-form";
 
     const nameLabel = document.createElement("label");
     nameLabel.textContent = "Name der Schule";
@@ -72,6 +87,7 @@ export async function showSchoolManagement() {
     submitButton.textContent = "Schule anlegen";
 
     const message = document.createElement("p");
+    message.className = "luz-form-message";
 
     form.append(
         nameLabel,
@@ -82,13 +98,97 @@ export async function showSchoolManagement() {
         message
     );
 
+    createCard.append(
+        formHeading,
+        formDescription,
+        form
+    );
+
+    const listCard = document.createElement("section");
+    listCard.className = "luz-card";
+
     const listHeading = document.createElement("h2");
     listHeading.textContent = "Vorhandene Schulen";
 
+    const searchInput = document.createElement("input");
+    searchInput.type = "search";
+    searchInput.placeholder = "Schulen suchen ...";
+    searchInput.className = "luz-school-search";
+
     const schoolList = document.createElement("div");
+    schoolList.className = "luz-school-list";
+
+    let schools = [];
+
+    function renderSchools() {
+        schoolList.replaceChildren();
+
+        const searchTerm = searchInput.value
+            .trim()
+            .toLowerCase();
+
+        const filteredSchools = schools.filter((school) =>
+            school.name.toLowerCase().includes(searchTerm) ||
+            school.slug.toLowerCase().includes(searchTerm)
+        );
+
+        if (filteredSchools.length === 0) {
+            const empty = document.createElement("p");
+            empty.textContent = schools.length
+                ? "Keine passende Schule gefunden."
+                : "Es wurden noch keine Schulen angelegt.";
+
+            schoolList.appendChild(empty);
+            return;
+        }
+
+        const table = document.createElement("table");
+        table.className = "luz-table";
+
+        const thead = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+
+        ["Schule", "Kennung", "Status"].forEach((label) => {
+            const th = document.createElement("th");
+            th.textContent = label;
+            headerRow.appendChild(th);
+        });
+
+        thead.appendChild(headerRow);
+
+        const tbody = document.createElement("tbody");
+
+        filteredSchools.forEach((school) => {
+            const row = document.createElement("tr");
+
+            const nameCell = document.createElement("td");
+            nameCell.textContent = school.name;
+
+            const slugCell = document.createElement("td");
+            slugCell.textContent = school.slug;
+
+            const statusCell = document.createElement("td");
+
+            const status = document.createElement("span");
+            status.className = school.state === "active"
+                ? "luz-status luz-status-active"
+                : "luz-status luz-status-inactive";
+
+            status.textContent =
+                school.state === "active" ? "Aktiv" : school.state;
+
+            statusCell.appendChild(status);
+
+            row.append(nameCell, slugCell, statusCell);
+            tbody.appendChild(row);
+        });
+
+        table.append(thead, tbody);
+        schoolList.appendChild(table);
+    }
 
     async function loadSchools() {
-        schoolList.replaceChildren();
+        schoolList.textContent = "Schulen werden geladen ...";
 
         const { data, error } = await supabase
             .from("schools")
@@ -96,32 +196,17 @@ export async function showSchoolManagement() {
             .order("name");
 
         if (error) {
+            console.error("LUZ: Schulen konnten nicht geladen werden:", error);
             schoolList.textContent =
-                "Schulen konnten nicht geladen werden.";
-            console.error(error);
+                "Die Schulen konnten nicht geladen werden.";
             return;
         }
 
-        if (!data.length) {
-            schoolList.textContent =
-                "Es wurden noch keine Schulen angelegt.";
-            return;
-        }
-
-        data.forEach((school) => {
-            const item = document.createElement("div");
-
-            const title = document.createElement("strong");
-            title.textContent = school.name;
-
-            const details = document.createElement("p");
-            details.textContent =
-                `Kennung: ${school.slug} · Status: ${school.state}`;
-
-            item.append(title, details);
-            schoolList.appendChild(item);
-        });
+        schools = data ?? [];
+        renderSchools();
     }
+
+    searchInput.addEventListener("input", renderSchools);
 
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -136,45 +221,56 @@ export async function showSchoolManagement() {
         }
 
         submitButton.disabled = true;
-        submitButton.textContent = "Schule wird angelegt ...";
+        submitButton.textContent = "Wird angelegt ...";
         message.textContent = "";
 
-        const { error } = await supabase
-            .from("schools")
-            .insert({
-                name,
-                slug,
-                state: "active"
-            });
+        try {
+            const { error } = await supabase
+                .from("schools")
+                .insert({
+                    name,
+                    slug,
+                    state: "active"
+                });
 
-        if (error) {
-            console.error("LUZ: Schule konnte nicht angelegt werden:", error);
+            if (error) {
+                throw error;
+            }
 
             message.textContent =
-                error.code === "23505"
-                    ? "Diese Schulkennung ist bereits vergeben."
-                    : "Die Schule konnte nicht angelegt werden.";
+                "Die Schule wurde erfolgreich angelegt.";
 
-        } else {
-            message.textContent = "Die Schule wurde erfolgreich angelegt.";
             form.reset();
             await loadSchools();
-        }
 
-        submitButton.disabled = false;
-        submitButton.textContent = "Schule anlegen";
+        } catch (error) {
+            console.error("LUZ: Schule konnte nicht angelegt werden:", error);
+
+            message.textContent = error.code === "23505"
+                ? "Diese Schulkennung ist bereits vergeben."
+                : "Die Schule konnte nicht angelegt werden.";
+
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Schule anlegen";
+        }
     });
 
-    card.append(
+    content.append(
         heading,
         description,
-        form,
+        backButton,
+        createCard,
+        listCard
+    );
+
+    listCard.append(
         listHeading,
+        searchInput,
         schoolList
     );
 
-    main.appendChild(card);
-    oldMain.replaceWith(main);
+    createPlatformLayout(content);
 
     await loadSchools();
 }
