@@ -323,3 +323,138 @@
 }
 
 
+
+
+/* Plattformadministrator-Dashboard */
+.luz-platform-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.luz-dashboard-heading h1,
+.luz-dashboard-heading p {
+    margin: 0;
+}
+
+.luz-dashboard-heading p {
+    color: var(--luz-text-muted);
+    margin-top: 7px;
+}
+
+.luz-dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.luz-dashboard-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.luz-dashboard-stat-label,
+.luz-dashboard-stat-description {
+    margin: 0;
+}
+
+.luz-dashboard-stat-label {
+    color: var(--luz-text-muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.luz-dashboard-stat-value {
+    font-size: 34px;
+    line-height: 1.15;
+}
+
+.luz-dashboard-stat-description {
+    color: var(--luz-text-muted);
+    font-size: 12px;
+}
+
+.luz-dashboard-recent h2,
+.luz-dashboard-action h2 {
+    margin: 0;
+}
+
+.luz-dashboard-recent-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: 12px;
+}
+
+.luz-dashboard-school-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--luz-border);
+}
+
+.luz-dashboard-school-row:last-child {
+    border-bottom: 0;
+}
+
+.luz-dashboard-school-details,
+.luz-dashboard-school-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.luz-dashboard-school-details span,
+.luz-dashboard-school-meta > span:last-child {
+    color: var(--luz-text-muted);
+    font-size: 12px;
+}
+
+.luz-dashboard-school-meta {
+    align-items: flex-end;
+    flex-shrink: 0;
+}
+
+.luz-dashboard-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.luz-dashboard-action {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.luz-dashboard-action p {
+    color: var(--luz-text-muted);
+    margin: 0;
+    flex: 1;
+}
+
+@media (max-width: 700px) {
+    .luz-dashboard-stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .luz-dashboard-stat {
+        padding: 17px;
+    }
+
+    .luz-dashboard-stat-value {
+        font-size: 29px;
+    }
+
+    .luz-dashboard-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .luz-dashboard-school-row {
+        align-items: flex-start;
+    }
+}
