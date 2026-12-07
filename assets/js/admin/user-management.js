@@ -193,8 +193,9 @@ createPlatformLayout(content, {
                 );
             }
 
-            message.textContent =
-                `Einladung für ${email} an ${data.school} wurde versendet.`;
+            message.textContent = data.existing_user
+                ? `Das bestehende Benutzerkonto ${email} wurde der Schule ${data.school} zugeordnet.`
+                : `Einladung für ${email} an ${data.school} wurde versendet.`;
 
             form.reset();
 
