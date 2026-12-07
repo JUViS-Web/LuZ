@@ -1,103 +1,189 @@
+import { supabase } from "../supabase/client.js";
 import { showSchoolManagement } from "./school-management.js";
 import { showUserManagement } from "./user-management.js";
 import { createPlatformLayout } from "../layout/platform-layout.js";
 
-export function showPlatformAdminDashboard() {
-    const content = document.createElement("div");
+function createStatCard(label, value, description) {
+    const card = document.createElement("section");
+    card.className = "luz-card luz-dashboard-stat";
 
-    const heading = document.createElement("h1");
-    heading.textContent = "Übersicht";
+    const title = document.createElement("p");
+    title.className = "luz-dashboard-stat-label";
+    title.textContent = label;
+
+    const number = document.createElement("strong");
+    number.className = "luz-dashboard-stat-value";
+    number.textContent = value;
+
+    const note = document.createElement("p");
+    note.className = "luz-dashboard-stat-description";
+    note.textContent = description;
+
+    card.append(title, number, note);
+    return card;
+}
+
+function createActionCard(title, description, buttonLabel, action) {
+    const card = document.createElement("section");
+    card.className = "luz-card luz-dashboard-action";
+
+    const heading = document.createElement("h2");
+    heading.textContent = title;
+
+    const text = document.createElement("p");
+    text.textContent = description;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = buttonLabel;
+    button.addEventListener("click", async () => {
+        button.disabled = true;
+        try {
+            await action();
+        } catch (error) {
+            console.error("LUZ: Dashboard-Aktion fehlgeschlagen:", error);
+            alert("Die gewünschte Seite konnte nicht geöffnet werden.");
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    card.append(heading, text, button);
+    return card;
+}
+
+export async function showPlatformAdminDashboard() {
+    const content = document.createElement("div");
+    content.className = "luz-platform-dashboard";
+
+    const heading = document.createElement("div");
+    heading.className = "luz-dashboard-heading";
+
+    const title = document.createElement("h1");
+    title.textContent = "Übersicht";
 
     const description = document.createElement("p");
     description.textContent =
-        "Zentrale Verwaltung aller Schulen und Benutzer der LUZ-Plattform.";
+        "Zentrale Übersicht und Verwaltung der LUZ-Plattform.";
 
-    // Schulverwaltung
+    heading.append(title, description);
 
-    const schoolCard = document.createElement("section");
-    schoolCard.className = "luz-card";
+    const stats = document.createElement("div");
+    stats.className = "luz-dashboard-stats";
 
-    const schoolHeading = document.createElement("h2");
-    schoolHeading.textContent = "Schulverwaltung";
+    const totalStat = createStatCard("Schulen insgesamt", "…", "Alle angelegten Schulen");
+    const activeStat = createStatCard("Aktive Schulen", "…", "Schulen mit aktivem Status");
+    const inactiveStat = createStatCard("Weitere Status", "…", "Nicht aktive oder archivierte Schulen");
 
-    const schoolDescription = document.createElement("p");
-    schoolDescription.textContent =
-        "Erstellen und verwalten Sie die Schulen der LUZ-Plattform.";
+    stats.append(totalStat, activeStat, inactiveStat);
 
-    const schoolButton = document.createElement("button");
-    schoolButton.type = "button";
-    schoolButton.textContent = "Schulen verwalten";
+    const recentCard = document.createElement("section");
+    recentCard.className = "luz-card luz-dashboard-recent";
 
-    schoolButton.addEventListener("click", async () => {
-        schoolButton.disabled = true;
+    const recentHeading = document.createElement("h2");
+    recentHeading.textContent = "Zuletzt angelegte Schulen";
 
-        try {
-            await showSchoolManagement();
-        } catch (error) {
-            console.error("LUZ: Schulverwaltung konnte nicht geöffnet werden:", error);
-            alert("Die Schulverwaltung konnte nicht geöffnet werden.");
-        } finally {
-            schoolButton.disabled = false;
+    const recentList = document.createElement("div");
+    recentList.className = "luz-dashboard-recent-list";
+    recentList.textContent = "Daten werden geladen …";
+
+    recentCard.append(recentHeading, recentList);
+
+    const actions = document.createElement("div");
+    actions.className = "luz-dashboard-actions";
+
+    actions.append(
+        createActionCard(
+            "Schulverwaltung",
+            "Schulen anlegen, suchen und deren Status einsehen.",
+            "Schulen verwalten",
+            showSchoolManagement
+        ),
+        createActionCard(
+            "Benutzerverwaltung",
+            "Benutzer einladen und Schulzugehörigkeiten sowie Rollen verwalten.",
+            "Benutzer verwalten",
+            showUserManagement
+        )
+    );
+
+    content.append(heading, stats, recentCard, actions);
+
+    createPlatformLayout(content, {
+        title: "Plattformverwaltung",
+        activePage: "overview",
+        onNavigate: {
+            overview: showPlatformAdminDashboard,
+            schools: showSchoolManagement,
+            users: showUserManagement
         }
     });
 
-    schoolCard.append(
-        schoolHeading,
-        schoolDescription,
-        schoolButton
-    );
+    const { data: schools, error } = await supabase
+        .from("schools")
+        .select("id, name, slug, state, created_at")
+        .order("created_at", { ascending: false });
 
-    // Benutzerverwaltung
-
-    const userCard = document.createElement("section");
-    userCard.className = "luz-card";
-
-    const userHeading = document.createElement("h2");
-    userHeading.textContent = "Benutzerverwaltung";
-
-    const userDescription = document.createElement("p");
-    userDescription.textContent =
-        "Laden Sie Benutzer ein und verwalten Sie ihre Schulzugehörigkeiten und Rollen.";
-
-    const userButton = document.createElement("button");
-    userButton.type = "button";
-    userButton.textContent = "Benutzer verwalten";
-
-    userButton.addEventListener("click", async () => {
-        userButton.disabled = true;
-
-        try {
-            await showUserManagement();
-        } catch (error) {
-            console.error("LUZ: Benutzerverwaltung konnte nicht geöffnet werden:", error);
-            alert("Die Benutzerverwaltung konnte nicht geöffnet werden.");
-        } finally {
-            userButton.disabled = false;
-        }
-    });
-
-    userCard.append(
-        userHeading,
-        userDescription,
-        userButton
-    );
-
-    content.append(
-        heading,
-        description,
-        schoolCard,
-        userCard
-    );
-
-    
-createPlatformLayout(content, {
-    title: "Plattformverwaltung",
-    activePage: "overview",
-
-    onNavigate: {
-        overview: showPlatformAdminDashboard,
-        schools: showSchoolManagement,
-        users: showUserManagement
+    if (error) {
+        console.error("LUZ: Dashboard-Daten konnten nicht geladen werden:", error);
+        recentList.textContent = "Die Dashboard-Daten konnten nicht geladen werden.";
+        totalStat.querySelector(".luz-dashboard-stat-value").textContent = "–";
+        activeStat.querySelector(".luz-dashboard-stat-value").textContent = "–";
+        inactiveStat.querySelector(".luz-dashboard-stat-value").textContent = "–";
+        return;
     }
-});
+
+    const allSchools = schools ?? [];
+    const activeSchools = allSchools.filter((school) => school.state === "active");
+    const inactiveSchools = allSchools.length - activeSchools.length;
+
+    totalStat.querySelector(".luz-dashboard-stat-value").textContent =
+        String(allSchools.length);
+    activeStat.querySelector(".luz-dashboard-stat-value").textContent =
+        String(activeSchools.length);
+    inactiveStat.querySelector(".luz-dashboard-stat-value").textContent =
+        String(inactiveSchools);
+
+    recentList.replaceChildren();
+
+    if (allSchools.length === 0) {
+        recentList.textContent = "Bisher wurden noch keine Schulen angelegt.";
+        return;
+    }
+
+    allSchools.slice(0, 5).forEach((school) => {
+        const row = document.createElement("div");
+        row.className = "luz-dashboard-school-row";
+
+        const details = document.createElement("div");
+        details.className = "luz-dashboard-school-details";
+
+        const name = document.createElement("strong");
+        name.textContent = school.name;
+
+        const slug = document.createElement("span");
+        slug.textContent = school.slug;
+
+        details.append(name, slug);
+
+        const meta = document.createElement("div");
+        meta.className = "luz-dashboard-school-meta";
+
+        const status = document.createElement("span");
+        status.className = school.state === "active"
+            ? "luz-status luz-status-active"
+            : "luz-status luz-status-inactive";
+        status.textContent = school.state === "active" ? "Aktiv" : school.state;
+
+        const date = document.createElement("span");
+        date.textContent = school.created_at
+            ? new Intl.DateTimeFormat("de-DE", {
+                dateStyle: "medium"
+            }).format(new Date(school.created_at))
+            : "–";
+
+        meta.append(status, date);
+        row.append(details, meta);
+        recentList.appendChild(row);
+    });
 }
