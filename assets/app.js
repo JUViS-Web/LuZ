@@ -1,5 +1,6 @@
 import { initializeLoginForm } from "./js/auth/login-form.js";
 import { initializeSessionManager } from "./js/auth/session.js";
+import { showInvitationSetup } from "./js/auth/invitation-setup.js";
 
 import { handleSchoolAccess } from "./js/schools/school-router.js";
 
@@ -10,6 +11,18 @@ import {
 } from "./js/admin/platform-admin-dashboard.js";
 
 let currentUserId = null;
+
+async function routeUser(user) {
+    const platformAdmin = await isPlatformAdmin(user.id);
+
+    if (platformAdmin) {
+        console.log("LUZ: Plattformadministrator erkannt.");
+        showPlatformAdminDashboard();
+        return;
+    }
+
+    await handleSchoolAccess(user);
+}
 
 async function handleSessionChange(session) {
     if (!session) {
@@ -29,16 +42,16 @@ async function handleSessionChange(session) {
     console.log("LUZ: Benutzer angemeldet.");
 
     try {
-        const platformAdmin = await isPlatformAdmin(user.id);
+        const invitationSetupShown = await showInvitationSetup(
+            user,
+            routeUser
+        );
 
-        if (platformAdmin) {
-            console.log("LUZ: Plattformadministrator erkannt.");
-
-            showPlatformAdminDashboard();
+        if (invitationSetupShown) {
             return;
         }
 
-        await handleSchoolAccess(user);
+        await routeUser(user);
 
     } catch (error) {
         console.error("LUZ: Zugriffsprüfung fehlgeschlagen:", error);
